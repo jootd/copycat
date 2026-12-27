@@ -26,8 +26,12 @@ import (
 	"copycat/settings"
 	"copycat/storage"
 	"copycat/terminal"
+	"copycat/update"
 	"copycat/web"
 )
+
+// version is set for releases, such as v1.2.3.
+var version string
 
 const usage = `Usage: copycat [options] [user@]host[:directory]
 
@@ -62,14 +66,38 @@ func run() error {
 	noOpen := flag.Bool("no-open", false, "print the link without opening a browser")
 	noTerm := flag.Bool("no-terminal", false, "leave out the terminal and anything that stops or restarts programs")
 	shareFor := flag.Duration("share", 0, "also create a view-only internet link that works for this `time`, such as 30m or 2h")
+	doUpdate := flag.Bool("update", false, "install the newest version of copycat and exit")
+	showVersion := flag.Bool("version", false, "print the version of copycat and exit")
 	flag.Usage = func() {
 		fmt.Fprint(flag.CommandLine.Output(), usage)
 		flag.PrintDefaults()
 	}
 	flag.Parse()
-	if flag.NArg() != 1 {
+	if *showVersion {
+		if version == "" {
+			fmt.Println("copycat, development build")
+		} else {
+			fmt.Println("copycat", strings.TrimPrefix(version, "v"))
+		}
+		return nil
+	}
+	if !*doUpdate && flag.NArg() != 1 {
 		flag.Usage()
 		os.Exit(2)
+	}
+	settingsPath, err := settings.DefaultPath()
+	if err != nil {
+		return err
+	}
+	updates := update.New(version, filepath.Join(filepath.Dir(settingsPath), "update.json"))
+	if *doUpdate {
+		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+		defer stop()
+		program, err := os.Executable()
+		if err != nil {
+			return err
+		}
+		return updates.Install(ctx, program, os.Stdout)
 	}
 	host, dir := splitTarget(flag.Arg(0))
 	if err := checkShare(*shareFor, dir); err != nil {
@@ -84,6 +112,7 @@ func run() error {
 		return err
 	}
 	defer conn.Close()
+	updates.Start(ctx)
 	if err := conn.Connect(ctx); err != nil {
 		return err
 	}
@@ -92,13 +121,9 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	settingsPath, err := settings.DefaultPath()
-	if err != nil {
-		return err
-	}
 	// Without a terminal, copycat only looks at what runs on the server.
 	control := !*noTerm
-	modules := []server.Module{browser, settings.New(settingsPath), processes.New(conn, control), services.New(conn, control), containers.New(conn, control), storage.New(conn)}
+	modules := []server.Module{browser, settings.New(settingsPath), processes.New(conn, control), services.New(conn, control), containers.New(conn, control), storage.New(conn), updates}
 	if !*noTerm {
 		modules = append(modules, terminal.New(conn, browser.Resolve))
 	}
@@ -125,6 +150,11 @@ func run() error {
 		link.print()
 	}
 	fmt.Println("Press Ctrl-C to disconnect.")
+	go func() {
+		if text := updates.Message(ctx); text != "" {
+			fmt.Printf("\n%s To update: copycat -update\n", text)
+		}
+	}()
 	if !*noOpen {
 		openBrowser(srv.URL())
 	}

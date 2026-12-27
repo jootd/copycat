@@ -43,6 +43,14 @@ To build it yourself with Go:
 Your browser opens by itself. Press Ctrl-C in the terminal to stop.
 `copycat -h` lists all options.
 
+## Updates
+
+    copycat -update
+
+copycat tells you when there is a new version, and installs it only when you run
+this command. To find out, it asks GitHub at most once a day and sends nothing
+about you or your servers. Set `COPYCAT_NO_UPDATE_CHECK=1` to turn that off.
+
 ## How it works
 
     your browser ──► copycat ──── SSH ────► your server
@@ -81,6 +89,7 @@ minute if copycat disappears.
 | `server` | Web server, login, visitors' entrance |
 | `files`, `terminal`, `processes`, `services`, `containers`, `storage`, `settings` | Features, one module each |
 | `share` | Creates and removes the shared link |
+| `update` | Finds and installs new versions |
 | `web` | The page and the bundled editor |
 | `testserver` | A practice server in Docker; commands are in its Dockerfile |
 

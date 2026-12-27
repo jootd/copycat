@@ -1,5 +1,5 @@
 import { api, visiting } from "./api.js";
-import { $, h, icon, label, notice } from "./ui.js";
+import { $, fail, h, icon, label, notice } from "./ui.js";
 import * as files from "./files.js";
 import * as terminal from "./terminal.js";
 import * as editor from "./editor.js";
@@ -68,6 +68,12 @@ try {
   await files.start({ terminal: openTerminal, viewOnly: !!info.readOnly });
   if (hasTerminal) terminal.start(files.currentPath);
   await switches;
+  if (has("update")) {
+    const { message } = await api.update().catch(() => ({})); // not worth an error
+    const command = "copycat -update";
+    if (message) notice(`${message} To update, run ${command} on your computer.`, { timeout: 0, action: { label: "Copy command",
+      run: () => navigator.clipboard.writeText(command).then(() => notice("Copied", { timeout: 1500 }), fail) } });
+  }
 } catch (err) {
   $("message").hidden = false;
   $("message").replaceChildren(h("p", {}, err.message));

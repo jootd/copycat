@@ -57,6 +57,7 @@ export const api = {
   containerLogs: async (id) => (await request("GET", url("containers/logs", { id }))).json(),
   storage: async () => (await request("GET", url("storage"))).json(),
   scanStorage: async (signal) => (await request("POST", url("storage/scan"), { signal })).json(),
+  update: async () => (await request("GET", url("update"))).json(),
   settings: async () => (await request("GET", url("settings"))).json(),
   saveSettings: (settings) => request("PUT", url("settings"), { body: JSON.stringify(settings) }),
 
