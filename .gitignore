@@ -1,0 +1,6 @@
+/copycat
+/dist/
+.DS_Store
+node_modules/
+/.claude/
+/skills-lock.json

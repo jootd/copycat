@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>copycat</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 4l7 5h8l7-5v15a11 9 0 0 1-22 0z' fill='%23d9651a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/vendor/xterm.css">
+<link rel="stylesheet" href="/app.css">
+<script type="module" src="/js/app.js"></script>
+</head>
+<body>
+<header class="bar">
+  <button class="btn icon" id="up" aria-label="Parent folder" title="Parent folder"></button>
+  <nav id="crumbs" aria-label="Folder path"></nav>
+  <div id="switch" role="group" aria-label="View"></div>
+  <span id="shared" class="shared" hidden></span>
+  <span id="target" class="target"></span>
+</header>
+<div id="views">
+<div class="view" id="view-files">
+<div class="tools" role="toolbar" aria-label="File actions">
+  <button class="btn primary" id="upload"></button>
+  <button class="btn" id="mkdir"></button>
+  <span class="sep"></span>
+  <button class="btn" id="download"></button>
+  <button class="btn" id="rename"></button>
+  <button class="btn" id="delete"></button>
+  <span class="grow"></span>
+  <input id="filter" class="filter" type="search" placeholder="Filter this folder" aria-label="Filter this folder" autocomplete="off" spellcheck="false">
+  <button class="btn icon" id="refresh" aria-label="Refresh" title="Refresh"></button>
+</div>
+<main id="work">
+<section id="files" aria-label="Files">
+  <div id="scroller">
+    <div class="head row">
+      <button data-sort="name">Name</button>
+      <button data-sort="size" class="num">Size</button>
+      <button data-sort="mtime" class="num">Modified</button>
+      <span class="mode">Permissions</span>
+    </div>
+    <div id="rows" role="listbox" aria-label="Files" aria-multiselectable="true" tabindex="0"></div>
+  </div>
+  <div id="message" hidden></div>
+  <div id="busy" aria-hidden="true"></div>
+</section>
+<section id="editor" aria-label="Editor" hidden>
+  <div id="editorsplit" class="splitter" role="separator" aria-orientation="vertical" aria-label="Resize editor" tabindex="0"></div>
+  <div class="editbar">
+    <button class="btn icon" id="back" aria-label="Back to files" title="Back to files"></button>
+    <div id="filetabs" class="tabs" role="tablist" aria-label="Open files"></div>
+    <span class="grow"></span>
+    <button class="btn primary" id="save" title="Save (Ctrl or ⌘ S)" disabled>Save</button>
+  </div>
+  <div id="panes"></div>
+  <div class="editstatus">
+    <span id="note" role="status"></span>
+    <span id="language"></span>
+    <label class="switch"><input type="checkbox" role="switch" id="vim">Vim</label>
+  </div>
+</section>
+</main>
+<footer class="status"><span id="count" aria-live="polite"></span><button class="btn quiet" id="showeditor" hidden></button></footer>
+</div>
+<div class="view off" id="view-processes">
+  <div id="summary"></div>
+  <div class="tools" role="toolbar" aria-label="Process actions">
+    <button class="btn" id="procstop"></button>
+    <span class="grow"></span>
+    <input id="procfilter" class="filter" type="search" placeholder="Name, user, PID or port" aria-label="Filter processes" autocomplete="off" spellcheck="false">
+  </div>
+  <div class="livetable" id="proctable"><div class="message" id="procmessage"></div></div>
+  <div class="about"><span id="procwhat"></span><div id="procabout"></div></div>
+  <footer class="status"><span id="procstatus"></span></footer>
+</div>
+<div class="view off" id="view-services">
+  <div class="tools" role="toolbar" aria-label="Service actions">
+    <button class="btn" id="svcstart"></button>
+    <button class="btn" id="svcrestart"></button>
+    <button class="btn" id="svcstop"></button>
+    <span class="sep"></span>
+    <button class="btn" id="svclogs"></button>
+    <span class="grow"></span>
+    <input id="svcfilter" class="filter" type="search" placeholder="Filter services" aria-label="Filter services" autocomplete="off" spellcheck="false">
+  </div>
+  <div class="livetable" id="svctable"><div class="message" id="svcmessage"></div></div>
+  <footer class="status"><span id="svcstatus"></span></footer>
+</div>
+<div class="view off" id="view-containers">
+  <div class="tools" role="toolbar" aria-label="Container actions">
+    <button class="btn" id="ctrstart"></button>
+    <button class="btn" id="ctrrestart"></button>
+    <button class="btn" id="ctrstop"></button>
+    <span class="sep"></span>
+    <button class="btn" id="ctrlogs"></button>
+    <button class="btn" id="ctrshell"></button>
+    <button class="btn" id="ctrfolder"></button>
+    <span class="grow"></span>
+    <input id="ctrfilter" class="filter" type="search" placeholder="Filter containers" aria-label="Filter containers" autocomplete="off" spellcheck="false">
+  </div>
+  <div class="livetable" id="ctrtable"><div class="message" id="ctrmessage"></div></div>
+  <footer class="status"><span id="ctrstatus"></span></footer>
+</div>
+<div class="view off" id="view-storage">
+  <div id="stodisks"></div>
+  <div class="tools" role="toolbar" aria-label="Storage actions">
+    <button class="btn" id="stoscan"></button>
+    <span class="sep"></span>
+    <button class="btn" id="stofiles"></button>
+    <button class="btn" id="stoshell"></button>
+    <span class="grow"></span>
+    <input id="stofilter" class="filter" type="search" placeholder="Filter by app or folder" aria-label="Filter storage" autocomplete="off" spellcheck="false">
+  </div>
+  <div class="livetable" id="stotable"><div class="message" id="stomessage"></div></div>
+  <footer class="status"><span id="stostatus"></span></footer>
+</div>
+</div>
+<section id="terminal" aria-label="Terminal">
+  <div id="splitter" class="splitter" role="separator" aria-orientation="horizontal" aria-label="Resize terminal" tabindex="0"></div>
+  <div class="termbar">
+    <div id="tabs" class="tabs" role="tablist" aria-label="Terminals"></div>
+    <button class="btn icon" id="newterm" aria-label="New terminal in this folder" title="New terminal in this folder"></button>
+    <span class="grow"></span>
+    <button class="btn icon" id="toggleterm" aria-label="Show or hide terminal" title="Show or hide terminal (Ctrl+`)"></button>
+  </div>
+  <div id="screens"></div>
+</section>
+<div id="notices" popover="manual" role="status"></div>
+<input type="file" id="pickfiles" multiple hidden>
+<input type="file" id="pickfolder" webkitdirectory hidden>
+</body>
+</html>
