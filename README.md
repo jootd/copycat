@@ -1,8 +1,14 @@
 # copycat
 
 Your server in a browser tab, over SSH: files, editor, terminal, processes,
-services, Docker containers and storage. One program on your computer, nothing to install
-on the server.
+services, Docker containers and storage. One program on your computer, nothing
+to install on the server.
+
+![copycat in dark mode: files on the left, a Python file open in the editor on the right, and a terminal below](docs/screenshot.webp)
+
+> **Early software, made by one person.** copycat can do anything your SSH user
+> can do, so try it first on a server you can afford to break. Sharing links is
+> experimental.
 
 ## Why
 
@@ -12,16 +18,30 @@ on the server.
 - **Show it to someone for a limited time** with a view-only link, without a
   tunnel service.
 
-## Use
+## Install
+
+    curl -fsSL https://jootd.github.io/copycat-site/install.sh | sh
+
+This puts copycat in `~/.local/bin`, without `sudo`. You can also
+[read the script](https://jootd.github.io/copycat-site/install.sh) first, or
+download a file from the
+[releases](https://github.com/jootd/copycat/releases/latest).
+
+It runs on macOS and Linux and needs `ssh`. The server needs SFTP, which is
+normally on. There is no Windows version.
+
+To build it yourself with Go:
 
     go build -trimpath -ldflags="-s -w" -o copycat ./cmd/copycat
 
-    ./copycat user@host                                 # your home folder
-    ./copycat -p 2222 user@host:/var/www                # another port and folder
-    ./copycat -share 1h user@host:/var/www              # also a view-only link
+## Use
 
-Building needs Go. Running needs macOS or Linux with `ssh`, and SFTP on the
-server, which is normally on. `./copycat -h` lists all options.
+    copycat user@host                                 # your home folder
+    copycat -p 2222 user@host:/var/www                # another port and folder
+    copycat -share 1h user@host:/var/www              # also a view-only link
+
+Your browser opens by itself. Press Ctrl-C in the terminal to stop.
+`copycat -h` lists all options.
 
 ## How it works
 
