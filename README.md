@@ -4,7 +4,7 @@ Your server in a browser tab, over SSH: files, editor, terminal, processes,
 services, Docker containers and storage. One program on your computer, nothing
 to install on the server.
 
-![copycat in dark mode: files on the left, a Python file open in the editor on the right, and a terminal below](docs/screenshot.webp)
+![A tour of copycat: uploading files, editing a page, the terminal, stopping a process, reading why a service failed, a shell in a container, and finding a 52 GB log](docs/showcase.gif)
 
 > **Early software, made by one person.** copycat can do anything your SSH user
 > can do, so try it first on a server you can afford to break. Sharing links is
