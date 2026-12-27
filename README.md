@@ -1,4 +1,4 @@
-# <img src="docs/logo.svg" width="28" height="28" alt=""> copycat
+# <img src="docs/icon.svg" width="28" height="28" alt=""> copycat
 
 Your server in a browser tab, over SSH: files, editor, terminal, processes,
 services, Docker containers and storage. One program on your computer, nothing
